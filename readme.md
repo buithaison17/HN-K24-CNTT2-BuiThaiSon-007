@@ -283,6 +283,22 @@ Hãy cập nhật các lớp Java trong package `fulfillment` (bao gồm OrderFu
 
 ---
 
+## Sửa lỗi Phần 1 (Tiếp theo): Lỗi NullPointerException (NPE) khi tra cứu với ProductType bằng null trên EnumMap
+
+### Lỗi phát sinh
+Lớp `FulfillmentStrategyFactory` sử dụng cấu trúc dữ liệu `EnumMap` để tối ưu hóa việc lưu trữ và tra cứu Strategy theo `ProductType`. Tuy nhiên, theo đặc tả của Java, `EnumMap` **không cho phép các khóa (key) có giá trị null**. Nếu gọi `strategyMap.get(productType)` với `productType` là `null`, JVM sẽ ném ngay lập tức một lỗi `NullPointerException` (NPE). Lỗi này thường xảy ra khi một mặt hàng (`OrderItem`) trong đơn hàng chưa được thiết lập loại sản phẩm hoặc loại sản phẩm bị lỗi dữ liệu đầu vào.
+
+### Prompt khắc phục lỗi
+Dưới đây là prompt bổ sung để hướng dẫn AI khắc phục lỗi này:
+
+```text
+Hãy tối ưu hóa phương thức `getStrategy(ProductType productType)` và constructor của lớp `FulfillmentStrategyFactory` để phòng tránh các lỗi liên quan đến giá trị null:
+1. Trong phương thức `getStrategy(ProductType productType)`, thực hiện kiểm tra kiểm soát lỗi sớm (fail-fast): Nếu `productType` nhận giá trị null, ném ngay ngoại lệ `IllegalArgumentException("Product type cannot be null")` thay vì để `EnumMap` ném ra `NullPointerException`.
+2. Trong constructor `FulfillmentStrategyFactory(List<FulfillmentStrategy> strategies)`, thêm kiểm tra điều kiện an toàn: Bỏ qua các phần tử null trong danh sách `strategies` nếu có, và đảm bảo danh sách không bị lỗi `NullPointerException` khi duyệt qua (ví dụ: kiểm tra null cho tham số `strategies`).
+```
+
+---
+
 # Phần 2
 
 ## Vai trò

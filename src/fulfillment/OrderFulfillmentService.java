@@ -15,6 +15,10 @@ public class OrderFulfillmentService {
             throw new RuntimeException("Order is not paid yet");
         }
 
+        if ("FULFILLED".equals(order.getStatus())) {
+            throw new IllegalStateException("Order has already been fulfilled");
+        }
+
         for (OrderItem item : order.getItems()) {
             FulfillmentStrategy strategy = factory.getStrategy(item.getProductType());
             strategy.fulfill(item, customer);
